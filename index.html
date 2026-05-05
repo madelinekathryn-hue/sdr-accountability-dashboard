@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDR Accountability Hub</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #111831;
+      --panel-2: #162043;
+      --text: #eef2ff;
+      --muted: #aeb9df;
+      --green: #20c997;
+      --yellow: #f5c542;
+      --red: #ff6b6b;
+      --blue: #6ea8fe;
+      --line: rgba(255,255,255,0.08);
+      --shadow: 0 12px 30px rgba(0,0,0,0.28);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: radial-gradient(circle at top, #172040 0%, var(--bg) 55%); color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea { font: inherit; }
+    .wrap { max-width: 1440px; margin: 0 auto; padding: 28px 20px 48px; }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+    .hero-main { padding: 22px; }
+    .eyebrow { color: var(--blue); text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; }
+    h1 { margin: 8px 0 10px; font-size: clamp(28px, 4vw, 44px); line-height: 1.05; }
+    .sub { color: var(--muted); font-size: 15px; line-height: 1.6; max-width: 920px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid var(--line); color: var(--text); font-size: 13px; }
+    .dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; }
+    .hero-side { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .side-title { font-size: 15px; font-weight: 700; margin: 0 0 8px; }
+    .side-list { display: grid; gap: 10px; }
+    .side-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 14px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid var(--line); }
+    .side-link:hover { background: rgba(255,255,255,0.08); }
+    .side-link span { color: var(--muted); font-size: 12px; }
+    .grid { display: grid; gap: 18px; }
+    .metrics { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .metric { padding: 16px; }
+    .metric h3 { margin: 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+    .metric .value { margin-top: 8px; font-size: 31px; font-weight: 800; letter-spacing: -0.03em; }
+    .metric .trend { margin-top: 8px; font-size: 12px; color: var(--muted); }
+    .section { padding: 20px; }
+    .section-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
+    .section-header h2 { margin: 0; font-size: 22px; }
+    .section-header p { margin: 0; color: var(--muted); font-size: 13px; }
+    .layout-2 { display: grid; grid-template-columns: 1.35fr .95fr; gap: 18px; }
+    .summary-list { display: grid; gap: 10px; }
+    .summary-item { padding: 14px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid var(--line); line-height: 1.55; color: var(--text); }
+    .summary-item strong { color: var(--blue); }
+    .links-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .link-card {
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 92px;
+      justify-content: space-between;
+    }
+    .link-card .kicker { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+    .link-card .label { font-size: 16px; font-weight: 700; }
+    .link-card .cta { font-size: 13px; color: var(--blue); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+    .control, .file-input, .textarea {
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .textarea { width: 100%; min-height: 120px; resize: vertical; }
+    .control { min-width: 220px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(110,168,254,0.14);
+      border: 1px solid rgba(110,168,254,0.28);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn:hover { background: rgba(110,168,254,0.2); }
+    .ghost { background: rgba(255,255,255,0.05); border: 1px solid var(--line); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 1100px; }
+    th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; user-select: none; }
+    td { font-size: 14px; }
+    .tag { display: inline-flex; padding: 5px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-right: 6px; margin-bottom: 6px; }
+    .green { background: rgba(32,201,151,0.15); color: #6df0c8; }
+    .yellow { background: rgba(245,197,66,0.15); color: #ffd86f; }
+    .red { background: rgba(255,107,107,0.14); color: #ff9c9c; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    .team-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .team-card { padding: 15px; border-radius: 15px; background: rgba(255,255,255,0.04); border: 1px solid var(--line); }
+    .team-card h3 { margin: 0 0 8px; font-size: 16px; }
+    .team-card ul { margin: 0; padding-left: 18px; color: var(--muted); line-height: 1.55; }
+    .two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .foot { margin-top: 18px; padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid var(--line); color: var(--muted); }
+    .status { font-weight: 800; }
+    .status.good { color: #6df0c8; }
+    .status.warn { color: #ffd86f; }
+    .status.bad { color: #ff9c9c; }
+    .inline-note { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .sample { font-size: 12px; color: var(--muted); }
+    @media (max-width: 1200px) {
+      .metrics, .team-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .hero, .layout-2, .two-cols { grid-template-columns: 1fr; }
+      .links-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .metrics, .team-grid { grid-template-columns: 1fr 1fr; }
+      h1 { font-size: 30px; }
+    }
+    @media (max-width: 520px) {
+      .metrics, .team-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="card hero-main">
+        <div class="eyebrow">Oracle NetSuite SDR Accountability Hub</div>
+        <h1>Week Ending <span id="weekEndingLabel">May 1, 2026</span></h1>
+        <div class="sub">
+          Upload the weekly CSV export from Domo and this dashboard updates itself. Kendall only has to refresh the file each week — no code edits, no spreadsheet formulas, and no rebuilding the page.
+        </div>
+        <div class="meta-row" id="trendPills">
+          <div class="pill"><span class="dot" style="background: var(--green)"></span> Leads Worked ↑</div>
+          <div class="pill"><span class="dot" style="background: var(--green)"></span> Connects ↑</div>
+          <div class="pill"><span class="dot" style="background: var(--yellow)"></span> Meetings →</div>
+          <div class="pill"><span class="dot" style="background: var(--red)"></span> SQLs ↓</div>
+          <div class="pill"><span class="dot" style="background: var(--red)"></span> Opps ↓</div>
+        </div>
+      </div>
+      <div class="card hero-side">
+        <div>
+          <div class="side-title">Weekly data input</div>
+          <div class="side-list">
+            <div class="summary-item">
+              <strong>1)</strong> Upload a CSV export with columns like SDR, SDM, RD, Leads Worked, Connects, Meetings, SQLs, Opps.
+            </div>
+            <div class="summary-item">
+              <strong>2)</strong> The dashboard calculates green/yellow/red status automatically.
+            </div>
+            <div class="summary-item">
+              <strong>3)</strong> Use the link cards for Domo drilldowns.
+            </div>
+          </div>
+        </div>
+        <button class="btn" onclick="copyShareText()">Copy Kendall send note</button>
+      </div>
+    </section>
+
+    <section class="card section" id="org-overview">
+      <div class="section-header">
+        <div>
+          <h2>Load this week’s CSV</h2>
+          <p>Once uploaded, the table and summaries refresh automatically.</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input class="file-input" id="csvFile" type="file" accept=".csv" />
+        <button class="btn" onclick="loadDemoData()">Load demo data</button>
+        <button class="btn ghost" onclick="clearData()">Clear saved data</button>
+        <label class="pill" style="cursor:pointer; gap:10px;">
+          Week ending
+          <input class="control" id="weekInput" type="date" onchange="setWeekLabel()" style="min-width: 180px; padding: 8px 10px;" />
+        </label>
+      </div>
+      <p class="inline-note">Tip: if Domo exports a different header name, you can map it once in the CSV file itself. After that, every weekly upload is the same file action.</p>
+    </section>
+
+    <section class="grid metrics card section" style="margin-top:18px;">
+      <div class="section-header">
+        <div>
+          <h2>Org scorecard</h2>
+          <p>Calculated from the uploaded CSV.</p>
+        </div>
+        <p class="muted small">Targets: 50 worked, 20 connects, 3 meetings, 2 SQLs, 1 opp</p>
+      </div>
+      <div class="grid metrics" id="metricCards" style="grid-template-columns: repeat(6, minmax(0, 1fr));">
+        <div class="card metric"><h3>SDRs</h3><div class="value" id="numReps">0</div><div class="trend">Loaded</div></div>
+        <div class="card metric"><h3>Avg Worked</h3><div class="value" id="avgWorked">0</div><div class="trend" id="trendWorked">WoW: —</div></div>
+        <div class="card metric"><h3>Avg Connects</h3><div class="value" id="avgConnects">0</div><div class="trend" id="trendConnects">WoW: —</div></div>
+        <div class="card metric"><h3>Avg Meetings</h3><div class="value" id="avgMeetings">0</div><div class="trend" id="trendMeetings">WoW: —</div></div>
+        <div class="card metric"><h3>Avg SQLs</h3><div class="value" id="avgSQLs">0</div><div class="trend" id="trendSQLs">WoW: —</div></div>
+        <div class="card metric"><h3>Avg Opps</h3><div class="value" id="avgOpps">0</div><div class="trend" id="trendOpps">WoW: —</div></div>
+      </div>
+    </section>
+
+    <section class="two-cols" style="margin-top:18px;">
+      <div class="card section">
+        <div class="section-header">
+          <div>
+            <h2>Executive summary</h2>
+            <p>Auto-generated from the latest CSV and ready for Kendall to send.</p>
+          </div>
+        </div>
+        <div class="summary-list" id="summaryList">
+          <div class="summary-item">Upload a CSV to populate this section.</div>
+        </div>
+      </div>
+
+      <div class="card section" id="links">
+        <div class="section-header">
+          <div>
+            <h2>Domo drilldowns</h2>
+            <p>Replace the placeholders once, and keep them for every weekly send.</p>
+          </div>
+        </div>
+        <div class="links-grid">
+          <a class="link-card" href="https://example.com" target="_blank" rel="noopener noreferrer" id="orgLink">
+            <div>
+              <div class="kicker">Org</div>
+              <div class="label">Full org dashboard</div>
+            </div>
+            <div class="cta">Replace with Domo org URL →</div>
+          </a>
+          <a class="link-card" href="https://example.com" target="_blank" rel="noopener noreferrer" id="rdLink">
+            <div>
+              <div class="kicker">RD</div>
+              <div class="label">DeMarchi team view</div>
+            </div>
+            <div class="cta">Replace with RD filtered URL →</div>
+          </a>
+          <a class="link-card" href="https://example.com" target="_blank" rel="noopener noreferrer" id="sdm1Link">
+            <div>
+              <div class="kicker">SDM</div>
+              <div class="label">Gurung team view</div>
+            </div>
+            <div class="cta">Replace with SDM filtered URL →</div>
+          </a>
+          <a class="link-card" href="https://example.com" target="_blank" rel="noopener noreferrer" id="sdm2Link">
+            <div>
+              <div class="kicker">SDM</div>
+              <div class="label">Robben team view</div>
+            </div>
+            <div class="cta">Replace with SDM filtered URL →</div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card section" style="margin-top:18px;">
+      <div class="section-header">
+        <div>
+          <h2>Full SDR roster</h2>
+          <p>Sorted by risk score, worst at the top.</p>
+        </div>
+        <div class="sample" id="dataSourceNote">No data loaded yet.</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="sortBy('SDR')">SDR</th>
+              <th onclick="sortBy('SDM')">SDM</th>
+              <th onclick="sortBy('RD')">RD</th>
+              <th onclick="sortBy('LeadsWorked')">Leads Worked</th>
+              <th onclick="sortBy('Connects')">Connects</th>
+              <th onclick="sortBy('Meetings')">Meetings</th>
+              <th onclick="sortBy('SQLs')">SQLs</th>
+              <th onclick="sortBy('Opps')">Opps</th>
+              <th onclick="sortBy('risk')">Risk</th>
+            </tr>
+          </thead>
+          <tbody id="rosterBody">
+            <tr><td colspan="9" class="muted">Upload a CSV or load demo data to populate this table.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card section" id="team-snapshots" style="margin-top:18px;">
+      <div class="section-header">
+        <div>
+          <h2>Team snapshots</h2>
+          <p>Automatically grouped by SDM from the uploaded data.</p>
+        </div>
+      </div>
+      <div class="team-grid" id="teamGrid">
+        <div class="team-card"><h3>Waiting for data</h3><ul><li>Upload a CSV to generate team summaries.</li></ul></div>
+      </div>
+    </section>
+
+    <section class="card section" id="at-risk" style="margin-top:18px;">
+      <div class="section-header">
+        <div>
+          <h2>At-risk reps</h2>
+          <p>Three or more red metrics triggers immediate coaching attention.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rep</th>
+              <th>SDM</th>
+              <th>RD</th>
+              <th>Why flagged</th>
+              <th>Priority</th>
+            </tr>
+          </thead>
+          <tbody id="riskBody">
+            <tr><td colspan="5" class="muted">Upload a CSV or load demo data to generate the coaching list.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card section" style="margin-top:18px;">
+      <div class="section-header">
+        <div>
+          <h2>How this works weekly</h2>
+          <p>One file upload. No code changes.</p>
+        </div>
+      </div>
+      <div class="summary-list">
+        <div class="summary-item">1) Export the weekly CSV from Domo.</div>
+        <div class="summary-item">2) Open this HTML file, upload the CSV, and the dashboard refreshes automatically.</div>
+        <div class="summary-item">3) Send the same page URL every week. The only thing that changes is the uploaded file.</div>
+      </div>
+    </section>
+
+    <div class="foot">
+      This version is designed so Kendall does not have to edit the dashboard weekly. The app stores the last uploaded data in the browser and can be hosted as a static page.
+    </div>
+  </div>
+
+  <script>
+    const TARGETS = { LeadsWorked: 50, Connects: 20, Meetings: 3, SQLs: 2, Opps: 1 };
+    const STORAGE_KEY = 'sdr_accountability_data_v2';
+    let currentData = [];
+    let sortState = { key: 'risk', asc: false };
+    let previousAverages = null;
+
+    const sampleData = [
+      { SDR: 'Cooper, Dakota', SDM: 'Robben', RD: 'DeMarchi', LeadsWorked: 58, Connects: 17, Meetings: 0, SQLs: 0, Opps: 0 },
+      { SDR: 'Abrahamson, John', SDM: 'Gurung', RD: 'DeMarchi', LeadsWorked: 49, Connects: 7, Meetings: 0, SQLs: 0, Opps: 0 },
+      { SDR: 'Kline, Paul', SDM: 'Gurung', RD: 'DeMarchi', LeadsWorked: 62, Connects: 27, Meetings: 0, SQLs: 0, Opps: 0 },
+      { SDR: 'Boynton, Luke', SDM: 'Gurung', RD: 'DeMarchi', LeadsWorked: 21, Connects: 8, Meetings: 0, SQLs: 0, Opps: 0 },
+      { SDR: 'Reed, Alexander', SDM: 'Cywinski', RD: 'DeMarchi', LeadsWorked: 65, Connects: 33, Meetings: 0, SQLs: 0, Opps: 0 },
+      { SDR: 'Moore, Nathan', SDM: 'Robben', RD: 'DeMarchi', LeadsWorked: 68, Connects: 22, Meetings: 0, SQLs: 0, Opps: 0 },
+      { SDR: 'Neuman, Travis', SDM: 'Gurung', RD: 'DeMarchi', LeadsWorked: 47, Connects: 12, Meetings: 0, SQLs: 0, Opps: 0 },
+      { SDR: 'Zarate, Joseph', SDM: 'Cywinski', RD: 'DeMarchi', LeadsWorked: 44, Connects: 20, Meetings: 0, SQLs: 0, Opps: 0 },
+      { SDR: 'Costa, Mia', SDM: 'Robben', RD: 'DeMarchi', LeadsWorked: 12, Connects: 14, Meetings: 0, SQLs: 0, Opps: 0 },
+      { SDR: 'Fischer, Zoey', SDM: 'Gurung', RD: 'DeMarchi', LeadsWorked: 45, Connects: 22, Meetings: 0, SQLs: 0, Opps: 0 },
+      { SDR: 'Carringi, Mia', SDM: 'Gurung', RD: 'DeMarchi', LeadsWorked: 67, Connects: 21, Meetings: 0, SQLs: 0, Opps: 0 },
+      { SDR: 'Jonota, Jack', SDM: 'Gurung', RD: 'DeMarchi', LeadsWorked: 76, Connects: 52, Meetings: 3, SQLs: 2, Opps: 1 },
+      { SDR: 'McHugh, Finn', SDM: 'Robben', RD: 'DeMarchi', LeadsWorked: 59, Connects: 45, Meetings: 3, SQLs: 2, Opps: 1 },
+      { SDR: 'Ramins, Riley', SDM: 'Gurung', RD: 'DeMarchi', LeadsWorked: 53, Connects: 39, Meetings: 2, SQLs: 1, Opps: 1 },
+      { SDR: 'Voos, Ashleigh', SDM: 'Robben', RD: 'DeMarchi', LeadsWorked: 77, Connects: 35, Meetings: 2, SQLs: 0, Opps: 0 },
+      { SDR: 'Welton, Kathleen', SDM: 'Robben', RD: 'DeMarchi', LeadsWorked: 80, Connects: 17, Meetings: 2, SQLs: 1, Opps: 0 },
+      { SDR: 'Lundeen, Nickolas', SDM: 'Robben', RD: 'DeMarchi', LeadsWorked: 63, Connects: 36, Meetings: 2, SQLs: 1, Opps: 1 },
+      { SDR: 'Holland, Noah', SDM: 'Robben', RD: 'DeMarchi', LeadsWorked: 45, Connects: 31, Meetings: 0, SQLs: 0, Opps: 0 },
+      { SDR: 'Gerchen, Jean-Martin', SDM: 'Hedges', RD: 'DeMarchi', LeadsWorked: 61, Connects: 23, Meetings: 2, SQLs: 1, Opps: 1 },
+      { SDR: 'Reed, Thomas', SDM: 'Hedges', RD: 'DeMarchi', LeadsWorked: 43, Connects: 11, Meetings: 0, SQLs: 1, Opps: 1 },
+      { SDR: 'Vorous, Ryan', SDM: 'Hedges', RD: 'DeMarchi', LeadsWorked: 49, Connects: 15, Meetings: 0, SQLs: 1, Opps: 1 },
+      { SDR: 'Griffith, Jackson', SDM: 'Hedges', RD: 'DeMarchi', LeadsWorked: 49, Connects: 27, Meetings: 2, SQLs: 1, Opps: 1 },
+      { SDR: 'Townsend, Clayton', SDM: 'Gonzales', RD: 'DeMarchi', LeadsWorked: 29, Connects: 15, Meetings: 0, SQLs: 0, Opps: 0 },
+      { SDR: 'Martin, Henry', SDM: 'Cywinski', RD: 'DeMarchi', LeadsWorked: 68, Connects: 18, Meetings: 0, SQLs: 1, Opps: 0 }
+    ];
+
+    function normalizeKey(key) {
+      return String(key || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (ch === '"' && inQuotes && next === '"') { cur += '"'; i++; continue; }
+        if (ch === '"') { inQuotes = !inQuotes; continue; }
+        if (ch === ',' && !inQuotes) { row.push(cur); cur = ''; continue; }
+        if ((ch === '\n' || ch === '\r') && !inQuotes) {
+          if (ch === '\r' && next === '\n') continue;
+          row.push(cur); rows.push(row); row = []; cur = ''; continue;
+        }
+        cur += ch;
+      }
+      if (cur.length || row.length) { row.push(cur); rows.push(row); }
+      const headers = (rows.shift() || []).map(h => h.trim());
+      return rows.filter(r => r.some(x => String(x).trim() !== '')).map(r => {
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = (r[i] ?? '').trim());
+        return obj;
+      });
+    }
+
+    function pickField(row, aliases) {
+      const normalized = Object.fromEntries(Object.entries(row).map(([k, v]) => [normalizeKey(k), v]));
+      for (const alias of aliases) {
+        const key = normalizeKey(alias);
+        if (key in normalized) return normalized[key];
+      }
+      return '';
+    }
+
+    function toNum(value) {
+      const n = Number(String(value).replace(/[^0-9.-]/g, ''));
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function statusFor(value, target) {
+      if (value >= target) return { label: 'GREEN', cls: 'green' };
+      if (value >= target * 0.8) return { label: 'YELLOW', cls: 'yellow' };
+      return { label: 'RED', cls: 'red' };
+    }
+
+    function enrich(rows) {
+      return rows.map(r => {
+        const record = {
+          SDR: pickField(r, ['SDR', 'Rep', 'Name', 'Owner']),
+          SDM: pickField(r, ['SDM', 'Manager', 'Team Lead']),
+          RD: pickField(r, ['RD', 'Regional Director', 'Director']),
+          LeadsWorked: toNum(pickField(r, ['Leads Worked', 'LeadsWorked', 'Worked'])),
+          Connects: toNum(pickField(r, ['Connects', 'Connections'])),
+          Meetings: toNum(pickField(r, ['Meetings', 'Meetings Booked', 'Booked'])),
+          SQLs: toNum(pickField(r, ['SQLs', 'SQL', 'SQL WTD'])),
+          Opps: toNum(pickField(r, ['Opps', 'Opps WTD', 'Opportunities']))
+        };
+        record.workedStatus = statusFor(record.LeadsWorked, TARGETS.LeadsWorked);
+        record.connectStatus = statusFor(record.Connects, TARGETS.Connects);
+        record.meetingStatus = statusFor(record.Meetings, TARGETS.Meetings);
+        record.sqlStatus = statusFor(record.SQLs, TARGETS.SQLs);
+        record.oppStatus = statusFor(record.Opps, TARGETS.Opps);
+        record.risk = [record.workedStatus, record.connectStatus, record.meetingStatus, record.sqlStatus, record.oppStatus].filter(s => s.cls === 'red').length;
+        return record;
+      }).filter(r => r.SDR);
+    }
+
+    function avg(arr, key) {
+      if (!arr.length) return 0;
+      return arr.reduce((sum, x) => sum + (Number(x[key]) || 0), 0) / arr.length;
+    }
+
+    function pct(current, previous) {
+      if (!previous || previous === 0) return '—';
+      const change = ((current - previous) / previous) * 100;
+      const sign = change > 0 ? '+' : '';
+      return `${sign}${change.toFixed(0)}%`;
+    }
+
+    function colorTrend(current, previous) {
+      if (previous == null) return 'WoW: —';
+      const change = ((current - previous) / (previous || 1)) * 100;
+      if (change > 15) return `WoW: ↑ ${change.toFixed(0)}%`;
+      if (change < -15) return `WoW: ↓ ${Math.abs(change).toFixed(0)}%`;
+      return `WoW: → ${change.toFixed(0)}%`;
+    }
+
+    function render(data) {
+      currentData = data.slice();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(currentData));
+
+      const previous = previousAverages;
+      const avgs = {
+        worked: avg(data, 'LeadsWorked'),
+        connects: avg(data, 'Connects'),
+        meetings: avg(data, 'Meetings'),
+        sqls: avg(data, 'SQLs'),
+        opps: avg(data, 'Opps')
+      };
+      previousAverages = avgs;
+
+      document.getElementById('numReps').textContent = data.length;
+      document.getElementById('avgWorked').textContent = avgs.worked.toFixed(1);
+      document.getElementById('avgConnects').textContent = avgs.connects.toFixed(1);
+      document.getElementById('avgMeetings').textContent = avgs.meetings.toFixed(1);
+      document.getElementById('avgSQLs').textContent = avgs.sqls.toFixed(1);
+      document.getElementById('avgOpps').textContent = avgs.opps.toFixed(1);
+
+      document.getElementById('trendWorked').textContent = colorTrend(avgs.worked, previous?.worked);
+      document.getElementById('trendConnects').textContent = colorTrend(avgs.connects, previous?.connects);
+      document.getElementById('trendMeetings').textContent = colorTrend(avgs.meetings, previous?.meetings);
+      document.getElementById('trendSQLs').textContent = colorTrend(avgs.sqls, previous?.sqls);
+      document.getElementById('trendOpps').textContent = colorTrend(avgs.opps, previous?.opps);
+
+      const summary = [];
+      summary.push(`<div class="summary-item"><strong>Working:</strong> ${data.length ? 'activity levels are being captured and scored automatically.' : 'upload a CSV to populate the report.'}</div>`);
+      summary.push(`<div class="summary-item"><strong>At risk:</strong> ${data.length ? `${data.filter(r => r.sqlStatus.cls === 'red' || r.oppStatus.cls === 'red').length} reps are red on downstream conversion metrics.` : 'conversion risk will be identified after upload.'}</div>`);
+      summary.push(`<div class="summary-item"><strong>Immediate action:</strong> ${data.length ? 'coach the reps with high connects but low SQLs first.' : 'upload data to see coaching priorities.'}</div>`);
+      summary.push(`<div class="summary-item"><strong>Focus metric:</strong> ${data.length ? 'Meeting → SQL conversion.' : 'not available until data is loaded.'}</div>`);
+      document.getElementById('summaryList').innerHTML = summary.join('');
+
+      const sorted = sortData(data);
+      renderRoster(sorted);
+      renderTeams(data);
+      renderRisk(data);
+      document.getElementById('dataSourceNote').textContent = `Rows loaded: ${data.length} • Saved in browser`;
+    }
+
+    function sortData(data) {
+      const arr = data.slice();
+      const key = sortState.key;
+      arr.sort((a, b) => {
+        let av, bv;
+        if (key === 'SDR' || key === 'SDM' || key === 'RD') {
+          av = String(a[key] || '').toLowerCase();
+          bv = String(b[key] || '').toLowerCase();
+          return sortState.asc ? av.localeCompare(bv) : bv.localeCompare(av);
+        }
+        if (key === 'risk') {
+          av = a.risk; bv = b.risk;
+          return sortState.asc ? av - bv : bv - av;
+        }
+        av = Number(a[key]) || 0;
+        bv = Number(b[key]) || 0;
+        return sortState.asc ? av - bv : bv - av;
+      });
+      return arr;
+    }
+
+    function renderRoster(data) {
+      const tbody = document.getElementById('rosterBody');
+      if (!data.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="muted">No data loaded.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = data.map(r => `
+        <tr>
+          <td>${escapeHtml(r.SDR)}</td>
+          <td>${escapeHtml(r.SDM || '—')}</td>
+          <td>${escapeHtml(r.RD || '—')}</td>
+          <td><span class="tag ${r.workedStatus.cls}">${r.LeadsWorked}</span></td>
+          <td><span class="tag ${r.connectStatus.cls}">${r.Connects}</span></td>
+          <td><span class="tag ${r.meetingStatus.cls}">${r.Meetings}</span></td>
+          <td><span class="tag ${r.sqlStatus.cls}">${r.SQLs}</span></td>
+          <td><span class="tag ${r.oppStatus.cls}">${r.Opps}</span></td>
+          <td><strong class="${r.risk >= 3 ? 'red' : r.risk >= 1 ? 'yellow' : 'green'}">${r.risk}</strong></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderTeams(data) {
+      const grid = document.getElementById('teamGrid');
+      if (!data.length) {
+        grid.innerHTML = `<div class="team-card"><h3>Waiting for data</h3><ul><li>Upload a CSV to generate team summaries.</li></ul></div>`;
+        return;
+      }
+      const groups = Object.values(data.reduce((acc, r) => {
+        const sdm = r.SDM || 'Unknown';
+        acc[sdm] = acc[sdm] || { SDM: sdm, reps: [] };
+        acc[sdm].reps.push(r);
+        return acc;
+      }, {})).sort((a, b) => a.SDM.localeCompare(b.SDM));
+
+      grid.innerHTML = groups.map(g => {
+        const aWorked = avg(g.reps, 'LeadsWorked').toFixed(1);
+        const aConnects = avg(g.reps, 'Connects').toFixed(1);
+        const aMeetings = avg(g.reps, 'Meetings').toFixed(1);
+        const aSQLs = avg(g.reps, 'SQLs').toFixed(1);
+        const aOpps = avg(g.reps, 'Opps').toFixed(1);
+        const redCount = g.reps.filter(r => r.risk >= 3).length;
+        return `
+          <div class="team-card">
+            <h3>${escapeHtml(g.SDM)}</h3>
+            <ul>
+              <li><strong>${g.reps.length}</strong> reps</li>
+              <li>Avg worked: ${aWorked}</li>
+              <li>Avg connects: ${aConnects}</li>
+              <li>Avg meetings: ${aMeetings}</li>
+              <li>Avg SQLs: ${aSQLs}</li>
+              <li>Avg opps: ${aOpps}</li>
+              <li><strong>${redCount}</strong> reps at high risk</li>
+            </ul>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRisk(data) {
+      const tbody = document.getElementById('riskBody');
+      const risky = data.filter(r => r.risk >= 3).sort((a, b) => b.risk - a.risk || a.SDR.localeCompare(b.SDR));
+      if (!risky.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="muted">No reps are currently flagged with 3+ red metrics.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = risky.map(r => {
+        const reasons = [];
+        if (r.workedStatus.cls === 'red') reasons.push('low activity');
+        if (r.connectStatus.cls === 'red') reasons.push('low connects');
+        if (r.meetingStatus.cls === 'red') reasons.push('low meetings');
+        if (r.sqlStatus.cls === 'red') reasons.push('no SQL production');
+        if (r.oppStatus.cls === 'red') reasons.push('no opps');
+        return `
+          <tr>
+            <td>${escapeHtml(r.SDR)}</td>
+            <td>${escapeHtml(r.SDM || '—')}</td>
+            <td>${escapeHtml(r.RD || '—')}</td>
+            <td><span class="tag red">${r.risk} red metrics</span> ${escapeHtml(reasons.join(', '))}</td>
+            <td><strong class="red">Immediate</strong></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function setWeekLabel() {
+      const val = document.getElementById('weekInput').value;
+      document.getElementById('weekEndingLabel').textContent = val ? new Date(val + 'T00:00:00').toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) : 'May 1, 2026';
+    }
+
+    function sortBy(key) {
+      if (sortState.key === key) {
+        sortState.asc = !sortState.asc;
+      } else {
+        sortState.key = key;
+        sortState.asc = (key === 'SDR' || key === 'SDM' || key === 'RD');
+      }
+      render(currentData);
+    }
+
+    function loadDemoData() {
+      render(enrich(sampleData));
+      document.getElementById('dataSourceNote').textContent = 'Demo data loaded in browser';
+    }
+
+    function clearData() {
+      localStorage.removeItem(STORAGE_KEY);
+      currentData = [];
+      previousAverages = null;
+      render([]);
+      document.getElementById('dataSourceNote').textContent = 'Saved data cleared';
+    }
+
+    function copyShareText() {
+      const text = `Team — we’ve centralized this week’s SDR Accountability Report into a single hub:\n\n[LINK]\n\n- Start with the executive summary at the top\n- Click into your RD / SDM view\n- Review your team and focus on RED metrics\n\nPrimary focus this week: improving Meeting → SQL conversion.`;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Kendall send note copied to clipboard.');
+      }).catch(() => {
+        alert('Copy failed. You can manually copy the note from the page.');
+      });
+    }
+
+    document.getElementById('csvFile').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      const rows = parseCSV(text);
+      render(enrich(rows));
+    });
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        render(JSON.parse(saved));
+      } catch {
+        loadDemoData();
+      }
+    } else {
+      loadDemoData();
+    }
+  </script>
+</body>
+</html>
